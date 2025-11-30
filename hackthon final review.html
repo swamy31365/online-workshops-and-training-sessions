@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workshop Management System</title>
+    <style>
+        :root {
+            --color-primary: #2563eb;
+            --color-primary-dark: #1e40af;
+            --color-success: #10b981;
+            --color-warning: #f59e0b;
+            --color-danger: #ef4444;
+            --color-gray-50: #f9fafb;
+            --color-gray-100: #f3f4f6;
+            --color-gray-200: #e5e7eb;
+            --color-gray-300: #d1d5db;
+            --color-gray-600: #4b5563;
+            --color-gray-700: #374151;
+            --color-gray-800: #1f2937;
+            --color-gray-900: #111827;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--color-gray-50);
+            color: var(--color-gray-900);
+            line-height: 1.6;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: white;
+            border-bottom: 1px solid var(--color-gray-200);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--color-primary);
+        }
+
+        .navbar-center {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .navbar-right {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--color-gray-100);
+            border-radius: 6px;
+        }
+
+        .role-select {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--color-gray-300);
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            background: white;
+        }
+
+        button {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            background: var(--color-primary);
+            color: white;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: var(--color-primary-dark);
+        }
+
+        button.btn-secondary {
+            background: var(--color-gray-200);
+            color: var(--color-gray-900);
+        }
+
+        button.btn-secondary:hover {
+            background: var(--color-gray-300);
+        }
+
+        button.btn-danger {
+            background: var(--color-danger);
+        }
+
+        button.btn-danger:hover {
+            background: #dc2626;
+        }
+
+        button.btn-success {
+            background: var(--color-success);
+        }
+
+        button.btn-success:hover {
+            background: #059669;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .kpi-label {
+            font-size: 0.875rem;
+            color: var(--color-gray-600);
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--color-primary);
+        }
+
+        /* Tables */
+        .table-section {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .table-header h2 {
+            font-size: 1.25rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--color-gray-50);
+            border-bottom: 2px solid var(--color-gray-200);
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--color-gray-700);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--color-gray-200);
+        }
+
+        tbody tr:hover {
+            background: var(--color-gray-50);
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .badge-primary {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-warning {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .badge-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--color-gray-200);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-description {
+            font-size: 0.875rem;
+            color: var(--color-gray-600);
+            margin-bottom: 1rem;
+        }
+
+        .card-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            font-size: 0.875rem;
+        }
+
+        .meta-label {
+            color: var(--color-gray-600);
+        }
+
+        .meta-value {
+            font-weight: 600;
+            color: var(--color-gray-900);
+        }
+
+        .card-footer {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--color-gray-700);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--color-gray-300);
+            border-radius: 6px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--color-gray-600);
+            padding: 0;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            justify-content: flex-end;
+        }
+
+        /* Search & Filter */
+        .search-filter {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .search-filter input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .search-filter select {
+            min-width: 150px;
+        }
+
+        /* Rating */
+        .stars {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .star {
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--color-gray-300);
+        }
+
+        .star.filled {
+            color: #fbbf24;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--color-gray-200);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--color-success);
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--color-success);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 6px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            animation: slideIn 0.3s;
+            z-index: 1001;
+        }
+
+        .toast.error {
+            background: var(--color-danger);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 1.5rem;
+            }
+
+            table {
+                font-size: 0.875rem;
+            }
+
+            th, td {
+                padding: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <div class="navbar">
+        <div class="navbar-brand">📚 Workshop Management System</div>
+        <div class="navbar-center">
+            <label for="roleSelect">Role:</label>
+            <select id="roleSelect" class="role-select">
+                <option value="learner">🎓 Learner</option>
+                <option value="trainer">👨‍🏫 Trainer</option>
+                <option value="admin">👨‍💼 Admin</option>
+            </select>
+        </div>
+        <div class="navbar-right">
+            <div class="user-profile">
+                <span id="currentUser">👤 Learner One</span>
+            </div>
+            <button onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- LEARNER VIEW -->
+        <div id="learnerView" class="view-section active">
+            <!-- Workshop Catalog -->
+            <h1>🏫 Workshop Catalog</h1>
+            <div class="search-filter">
+                <input type="text" id="searchInput" placeholder="Search workshops...">
+                <select id="categoryFilter">
+                    <option value="">All Categories</option>
+                    <option value="Programming">Programming</option>
+                    <option value="Design">Design</option>
+                    <option value="Cloud">Cloud</option>
+                </select>
+                <select id="priceFilter">
+                    <option value="">All Prices</option>
+                    <option value="0-50">Under $50</option>
+                    <option value="50-100">$50-$100</option>
+                    <option value="100+">$100+</option>
+                </select>
+            </div>
+            <div id="workshopsContainer" class="cards-grid"></div>
+
+            <!-- My Learning -->
+            <h2 style="margin-top: 2rem;">📖 My Learning</h2>
+            <div id="myLearningContainer" class="cards-grid"></div>
+
+            <!-- My Certificates -->
+            <h2 style="margin-top: 2rem;">🎓 My Certificates</h2>
+            <div id="certificatesContainer" class="table-section"></div>
+        </div>
+
+        <!-- TRAINER VIEW -->
+        <div id="trainerView" class="view-section">
+            <h1>👨‍🏫 Trainer Dashboard</h1>
+
+            <!-- My Workshops -->
+            <h2>My Workshops</h2>
+            <div id="trainerWorkshopsContainer" class="table-section"></div>
+
+            <!-- Sessions -->
+            <h2 style="margin-top: 2rem;">📅 Upcoming Sessions</h2>
+            <div id="sessionsContainer" class="table-section"></div>
+
+            <!-- Materials -->
+            <h2 style="margin-top: 2rem;">📤 Course Materials</h2>
+            <button onclick="openMaterialsModal()">Upload Material</button>
+            <div id="materialsContainer" class="cards-grid" style="margin-top: 1rem;"></div>
+
+            <!-- Feedback -->
+            <h2 style="margin-top: 2rem;">💬 Student Feedback</h2>
+            <div id="feedbackContainer" class="table-section"></div>
+        </div>
+
+        <!-- ADMIN VIEW -->
+        <div id="adminView" class="view-section">
+            <h1>👨‍💼 Admin Dashboard</h1>
+
+            <!-- KPIs -->
+            <div class="dashboard-grid">
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Users</div>
+                    <div class="kpi-value" id="totalUsers">0</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Workshops</div>
+                    <div class="kpi-value" id="totalWorkshops">0</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Active Enrollments</div>
+                    <div class="kpi-value" id="totalEnrollments">0</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Revenue</div>
+                    <div class="kpi-value" id="totalRevenue">$0</div>
+                </div>
+            </div>
+
+            <!-- User Management -->
+            <h2>👥 User Management</h2>
+            <button onclick="openUserModal()">Add New User</button>
+            <div id="usersContainer" class="table-section" style="margin-top: 1rem;"></div>
+
+            <!-- Workshop Management -->
+            <h2 style="margin-top: 2rem;">🏫 Workshop Management</h2>
+            <button onclick="openWorkshopModal()">Create Workshop</button>
+            <div id="adminWorkshopsContainer" class="table-section" style="margin-top: 1rem;"></div>
+
+            <!-- Reports -->
+            <h2 style="margin-top: 2rem;">📊 Reports</h2>
+            <div id="reportsContainer" class="table-section"></div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Enroll Modal -->
+    <div id="enrollModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Enroll in Workshop</span>
+                <button class="close-btn" onclick="closeModal('enrollModal')">&times;</button>
+            </div>
+            <div id="enrollDetails"></div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('enrollModal')">Cancel</button>
+                <button onclick="confirmEnroll()">Enroll Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Modal -->
+    <div id="feedbackModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Leave Feedback</span>
+                <button class="close-btn" onclick="closeModal('feedbackModal')">&times;</button>
+            </div>
+            <form onsubmit="submitFeedback(event)">
+                <div class="form-group">
+                    <label>Rating</label>
+                    <div class="stars" id="ratingStars"></div>
+                </div>
+                <div class="form-group">
+                    <label>Comments</label>
+                    <textarea id="feedbackComment" placeholder="Share your feedback..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('feedbackModal')">Cancel</button>
+                    <button type="submit">Submit Feedback</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Attendance Modal -->
+    <div id="attendanceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Mark Attendance</span>
+                <button class="close-btn" onclick="closeModal('attendanceModal')">&times;</button>
+            </div>
+            <div id="attendanceContent"></div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('attendanceModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Materials Modal -->
+    <div id="materialsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Upload Material</span>
+                <button class="close-btn" onclick="closeModal('materialsModal')">&times;</button>
+            </div>
+            <form onsubmit="uploadMaterial(event)">
+                <div class="form-group">
+                    <label>Material Title</label>
+                    <input type="text" id="materialTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>Material Type</label>
+                    <select id="materialType" required>
+                        <option>PDF</option>
+                        <option>VIDEO</option>
+                        <option>SLIDE</option>
+                        <option>LINK</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>URL/Link</label>
+                    <input type="text" id="materialUrl" placeholder="https://..." required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('materialsModal')">Cancel</button>
+                    <button type="submit">Upload</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Workshop Modal -->
+    <div id="workshopModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Create Workshop</span>
+                <button class="close-btn" onclick="closeModal('workshopModal')">&times;</button>
+            </div>
+            <form onsubmit="createWorkshop(event)">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="workshopTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="workshopCategory" required>
+                        <option>Programming</option>
+                        <option>Design</option>
+                        <option>Cloud</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Price ($)</label>
+                    <input type="number" id="workshopPrice" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Capacity</label>
+                    <input type="number" id="workshopCapacity" min="1" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('workshopModal')">Cancel</button>
+                    <button type="submit">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- User Modal -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Add New User</span>
+                <button class="close-btn" onclick="closeModal('userModal')">&times;</button>
+            </div>
+            <form onsubmit="createUser(event)">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="userName" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="userEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <select id="userRole" required>
+                        <option>ADMIN</option>
+                        <option>TRAINER</option>
+                        <option>LEARNER</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('userModal')">Cancel</button>
+                    <button type="submit">Create User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ========== DATA STORE ==========
+        let appState = {
+            currentRole: 'learner',
+            currentUser: { id: 'u6', name: 'Learner One', email: 'learner1@example.com', role: 'LEARNER' },
+            selectedWorkshop: null,
+            selectedRating: 0,
+            selectedEnrollmentId: null,
+            workshops: [
+                { id: 'w1', title: 'React Advanced Patterns', category: 'Programming', price: 99, capacity: 30, enrolled: 25, level: 'ADVANCED', mode: 'ONLINE', trainer: 'John Smith', rating: 4.8, sessions: 8, status: 'PUBLISHED', description: 'Master advanced React patterns and hooks' },
+                { id: 'w2', title: 'Python for Data Science', category: 'Programming', price: 49, capacity: 50, enrolled: 40, level: 'INTERMEDIATE', mode: 'ONLINE', trainer: 'Sarah Johnson', rating: 4.6, sessions: 10, status: 'PUBLISHED', description: 'Complete data science with Python' },
+                { id: 'w3', title: 'UI/UX Design Principles', category: 'Design', price: 79, capacity: 20, enrolled: 18, level: 'BEGINNER', mode: 'OFFLINE', trainer: 'Mike Davis', rating: 4.7, sessions: 6, status: 'PUBLISHED', description: 'Learn modern design principles' },
+                { id: 'w4', title: 'AWS Cloud Architecture', category: 'Cloud', price: 89, capacity: 25, enrolled: 20, level: 'ADVANCED', mode: 'ONLINE', trainer: 'Emma Wilson', rating: 4.9, sessions: 12, status: 'PUBLISHED', description: 'Enterprise cloud solutions' },
+                { id: 'w5', title: 'JavaScript Fundamentals', category: 'Programming', price: 39, capacity: 40, enrolled: 35, level: 'BEGINNER', mode: 'ONLINE', trainer: 'John Smith', rating: 4.5, sessions: 8, status: 'PUBLISHED', description: 'Master JavaScript basics' },
+                { id: 'w6', title: 'Vue.js for Beginners', category: 'Programming', price: 59, capacity: 30, enrolled: 28, level: 'BEGINNER', mode: 'ONLINE', trainer: 'Sarah Johnson', rating: 4.4, sessions: 7, status: 'PUBLISHED', description: 'Learn Vue.js from scratch' },
+                { id: 'w7', title: 'Advanced CSS Techniques', category: 'Programming', price: 69, capacity: 25, enrolled: 22, level: 'INTERMEDIATE', mode: 'ONLINE', trainer: 'Mike Davis', rating: 4.3, sessions: 6, status: 'PUBLISHED', description: 'Modern CSS techniques and patterns' },
+                { id: 'w8', title: 'MongoDB Database Design', category: 'Programming', price: 79, capacity: 20, enrolled: 15, level: 'INTERMEDIATE', mode: 'ONLINE', trainer: 'Emma Wilson', rating: 4.7, sessions: 8, status: 'PUBLISHED', description: 'NoSQL database design' },
+            ],
+            users: [
+                { id: 'u1', name: 'Admin User', email: 'admin@example.com', role: 'ADMIN', status: 'ACTIVE' },
+                { id: 'u2', name: 'John Smith', email: 'john@example.com', role: 'TRAINER', status: 'ACTIVE' },
+                { id: 'u3', name: 'Sarah Johnson', email: 'sarah@example.com', role: 'TRAINER', status: 'ACTIVE' },
+                { id: 'u4', name: 'Mike Davis', email: 'mike@example.com', role: 'TRAINER', status: 'ACTIVE' },
+                { id: 'u5', name: 'Emma Wilson', email: 'emma@example.com', role: 'TRAINER', status: 'ACTIVE' },
+                { id: 'u6', name: 'Learner One', email: 'learner1@example.com', role: 'LEARNER', status: 'ACTIVE' },
+                { id: 'u7', name: 'Learner Two', email: 'learner2@example.com', role: 'LEARNER', status: 'ACTIVE' },
+                { id: 'u8', name: 'Learner Three', email: 'learner3@example.com', role: 'LEARNER', status: 'ACTIVE' },
+            ],
+            enrollments: [
+                { id: 'e1', learnerId: 'u6', workshopId: 'w1', status: 'CONFIRMED', paymentStatus: 'PAID', enrollmentDate: '2025-11-20' },
+                { id: 'e2', learnerId: 'u6', workshopId: 'w2', status: 'CONFIRMED', paymentStatus: 'PAID', enrollmentDate: '2025-11-15' },
+                { id: 'e3', learnerId: 'u7', workshopId: 'w3', status: 'CONFIRMED', paymentStatus: 'PAID', enrollmentDate: '2025-11-18' },
+                { id: 'e4', learnerId: 'u8', workshopId: 'w4', status: 'CONFIRMED', paymentStatus: 'PAID', enrollmentDate: '2025-11-22' },
+            ],
+            sessions: [
+                { id: 's1', workshopId: 'w1', date: '2025-12-05', time: '10:00 AM', status: 'UPCOMING' },
+                { id: 's2', workshopId: 'w1', date: '2025-12-12', time: '10:00 AM', status: 'UPCOMING' },
+                { id: 's3', workshopId: 'w2', date: '2025-12-06', time: '2:00 PM', status: 'UPCOMING' },
+                { id: 's4', workshopId: 'w3', date: '2025-12-07', time: '9:00 AM', status: 'UPCOMING' },
+            ],
+            feedback: [
+                { id: 'f1', enrollmentId: 'e1', rating: 5, comment: 'Excellent course, highly recommended!', date: '2025-11-25' },
+                { id: 'f2', enrollmentId: 'e2', rating: 4, comment: 'Good content, could use more examples', date: '2025-11-24' },
+            ],
+            certificates: [
+                { id: 'c1', enrollmentId: 'e1', code: 'CERT-20251125-001', issuedDate: '2025-11-25' },
+            ],
+            materials: [
+                { id: 'm1', workshopId: 'w1', title: 'React Hooks Tutorial', type: 'VIDEO', url: '#' },
+                { id: 'm2', workshopId: 'w1', title: 'Advanced Patterns Guide', type: 'PDF', url: '#' },
+            ],
+            attendance: [],
+        };
+
+        // ========== UTILITY FUNCTIONS ==========
+        function showToast(message, isError = false) {
+            const toast = document.createElement('div');
+            toast.className = `toast ${isError ? 'error' : ''}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function switchRole(role) {
+            appState.currentRole = role;
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            
+            const roleUsers = {
+                'learner': { id: 'u6', name: 'Learner One', email: 'learner1@example.com' },
+                'trainer': { id: 'u2', name: 'John Smith', email: 'john@example.com' },
+                'admin': { id: 'u1', name: 'Admin User', email: 'admin@example.com' }
+            };
+            
+            appState.currentUser = roleUsers[role];
+            document.getElementById('currentUser').textContent = `👤 ${appState.currentUser.name}`;
+            
+            if (role === 'learner') {
+                document.getElementById('learnerView').classList.add('active');
+                renderLearnerView();
+            } else if (role === 'trainer') {
+                document.getElementById('trainerView').classList.add('active');
+                renderTrainerView();
+            } else if (role === 'admin') {
+                document.getElementById('adminView').classList.add('active');
+                renderAdminView();
+            }
+        }
+
+        function logout() {
+            showToast('Logged out successfully');
+            setTimeout(() => location.reload(), 1500);
+        }
+
+        // ========== LEARNER FUNCTIONS ==========
+        function renderLearnerView() {
+            renderWorkshops();
+            renderMyLearning();
+            renderCertificates();
+        }
+
+        function renderWorkshops() {
+            const searchTerm = document.getElementById('searchInput')?.value || '';
+            const category = document.getElementById('categoryFilter')?.value || '';
+            const priceRange = document.getElementById('priceFilter')?.value || '';
+
+            let filtered = appState.workshops.filter(w => {
+                const matchesSearch = w.title.toLowerCase().includes(searchTerm.toLowerCase());
+                const matchesCategory = !category || w.category === category;
+                let matchesPrice = true;
+                if (priceRange) {
+                    if (priceRange === '0-50') matchesPrice = w.price < 50;
+                    if (priceRange === '50-100') matchesPrice = w.price >= 50 && w.price <= 100;
+                    if (priceRange === '100+') matchesPrice = w.price > 100;
+                }
+                return matchesSearch && matchesCategory && matchesPrice;
+            });
+
+            let html = '';
+            filtered.forEach(workshop => {
+                const isEnrolled = appState.enrollments.some(e => e.learnerId === appState.currentUser.id && e.workshopId === workshop.id);
+                const spotsLeft = workshop.capacity - workshop.enrolled;
+                
+                html += `
+                    <div class="card">
+                        <div class="card-title">${workshop.title}</div>
+                        <div class="card-description">${workshop.description}</div>
+                        <div class="card-meta">
+                            <span class="meta-item"><span class="meta-label">Price:</span> <span class="meta-value">$${workshop.price}</span></span>
+                            <span class="meta-item"><span class="meta-label">Level:</span> <span class="meta-value">${workshop.level}</span></span>
+                            <span class="meta-item"><span class="meta-label">Mode:</span> <span class="meta-value">${workshop.mode}</span></span>
+                        </div>
+                        <div class="card-meta">
+                            <span class="meta-item"><span class="meta-label">Trainer:</span> <span class="meta-value">${workshop.trainer}</span></span>
+                            <span class="meta-item"><span class="meta-label">Rating:</span> <span class="meta-value">⭐ ${workshop.rating}</span></span>
+                            <span class="meta-item"><span class="meta-label">Spots Left:</span> <span class="meta-value">${spotsLeft}</span></span>
+                        </div>
+                        <div class="card-footer">
+                            ${isEnrolled ? `<span class="badge badge-success">✓ Enrolled</span>` : `<button onclick="openEnrollModal('${workshop.id}')">Enroll Now</button>`}
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('workshopsContainer').innerHTML = html;
+        }
+
+        function openEnrollModal(workshopId) {
+            appState.selectedWorkshop = appState.workshops.find(w => w.id === workshopId);
+            const workshop = appState.selectedWorkshop;
+            
+            document.getElementById('enrollDetails').innerHTML = `
+                <p><strong>${workshop.title}</strong></p>
+                <p>Price: $${workshop.price}</p>
+                <p>Trainer: ${workshop.trainer}</p>
+                <p>Sessions: ${workshop.sessions}</p>
+                <p>Are you sure you want to enroll in this workshop?</p>
+            `;
+            openModal('enrollModal');
+        }
+
+        function confirmEnroll() {
+            if (!appState.selectedWorkshop) return;
+            
+            const enrollment = {
+                id: 'e' + Date.now(),
+                learnerId: appState.currentUser.id,
+                workshopId: appState.selectedWorkshop.id,
+                status: 'CONFIRMED',
+                paymentStatus: 'PAID',
+                enrollmentDate: new Date().toISOString().split('T')
+            };
+            
+            appState.enrollments.push(enrollment);
+            appState.selectedWorkshop.enrolled += 1;
+            
+            closeModal('enrollModal');
+            showToast('Successfully enrolled in workshop!');
+            renderLearnerView();
+        }
+
+        function renderMyLearning() {
+            const learnerEnrollments = appState.enrollments.filter(e => e.learnerId === appState.currentUser.id);
+            let html = '';
+
+            if (learnerEnrollments.length === 0) {
+                html = '<p style="color: #999;">No enrollments yet. Start exploring workshops!</p>';
+            } else {
+                learnerEnrollments.forEach(enrollment => {
+                    const workshop = appState.workshops.find(w => w.id === enrollment.workshopId);
+                    const progress = Math.floor(Math.random() * 100);
+                    
+                    html += `
+                        <div class="card">
+                            <div class="card-title">${workshop.title}</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${progress}%"></div>
+                            </div>
+                            <p>${progress}% Complete</p>
+                            <div class="card-footer">
+                                <button class="btn-secondary" onclick="openFeedbackModal('${enrollment.id}', '${workshop.title}')">Leave Feedback</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            document.getElementById('myLearningContainer').innerHTML = html;
+        }
+
+        function openFeedbackModal(enrollmentId, workshopTitle) {
+            appState.selectedEnrollmentId = enrollmentId;
+            document.getElementById('ratingStars').innerHTML = '★☆☆☆☆'.split('').map((s, i) => 
+                `<span class="star" onclick="setRating(${i + 1})">${s}</span>`
+            ).join('');
+            document.getElementById('feedbackComment').value = '';
+            openModal('feedbackModal');
+        }
+
+        function setRating(rating) {
+            appState.selectedRating = rating;
+            const stars = document.querySelectorAll('#ratingStars .star');
+            stars.forEach((star, i) => {
+                star.textContent = i < rating ? '★' : '☆';
+                star.classList.toggle('filled', i < rating);
+            });
+        }
+
+        function submitFeedback(e) {
+            e.preventDefault();
+            if (appState.selectedRating === 0) {
+                showToast('Please select a rating', true);
+                return;
+            }
+
+            const feedback = {
+                id: 'f' + Date.now(),
+                enrollmentId: appState.selectedEnrollmentId,
+                rating: appState.selectedRating,
+                comment: document.getElementById('feedbackComment').value,
+                date: new Date().toISOString().split('T')
+            };
+
+            appState.feedback.push(feedback);
+            closeModal('feedbackModal');
+            showToast('Feedback submitted successfully!');
+            renderLearnerView();
+        }
+
+        function renderCertificates() {
+            const learnerCerts = appState.certificates.filter(c => {
+                const enrollment = appState.enrollments.find(e => e.id === c.enrollmentId);
+                return enrollment && enrollment.learnerId === appState.currentUser.id;
+            });
+
+            let html = '<table><thead><tr><th>Certificate Code</th><th>Issued Date</th><th>Action</th></tr></thead><tbody>';
+            
+            if (learnerCerts.length === 0) {
+                html += '<tr><td colspan="3" style="text-align: center; color: #999;">No certificates yet. Complete a workshop to earn one!</td></tr>';
+            } else {
+                learnerCerts.forEach(cert => {
+                    html += `<tr>
+                        <td>${cert.code}</td>
+                        <td>${cert.issuedDate}</td>
+                        <td><button class="btn-secondary">Download</button></td>
+                    </tr>`;
+                });
+            }
+
+            html += '</tbody></table>';
+            document.getElementById('certificatesContainer').innerHTML = html;
+        }
+
+        // ========== TRAINER FUNCTIONS ==========
+        function renderTrainerView() {
+            renderTrainerWorkshops();
+            renderSessions();
+            renderMaterials();
+            renderFeedback();
+        }
+
+        function renderTrainerWorkshops() {
+            const trainerWorkshops = appState.workshops.filter(w => w.trainer === appState.currentUser.name);
+            let html = '<table><thead><tr><th>Workshop</th><th>Enrolled</th><th>Rating</th><th>Sessions</th><th>Status</th></tr></thead><tbody>';
+            
+            trainerWorkshops.forEach(workshop => {
+                html += `<tr>
+                    <td>${workshop.title}</td>
+                    <td>${workshop.enrolled}/${workshop.capacity}</td>
+                    <td>⭐ ${workshop.rating}</td>
+                    <td>${workshop.sessions}</td>
+                    <td><span class="badge badge-success">${workshop.status}</span></td>
+                </tr>`;
+            });
+            
+            html += '</tbody></table>';
+            document.getElementById('trainerWorkshopsContainer').innerHTML = html;
+        }
+
+        function renderSessions() {
+            const trainerWorkshops = appState.workshops.filter(w => w.trainer === appState.currentUser.name);
+            const trainerSessions = appState.sessions.filter(s => 
+                trainerWorkshops.some(w => w.id === s.workshopId)
+            );
+
+            let html = '<table><thead><tr><th>Workshop</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead><tbody>';
+            
+            trainerSessions.forEach(session => {
+                const workshop = appState.workshops.find(w => w.id === session.workshopId);
+                html += `<tr>
+                    <td>${workshop.title}</td>
+                    <td>${session.date}</td>
+                    <td>${session.time}</td>
+                    <td><span class="badge badge-warning">${session.status}</span></td>
+                    <td><button onclick="openAttendanceModal('${session.id}')">Mark Attendance</button></td>
+                </tr>`;
+            });
+            
+            html += '</tbody></table>';
+            document.getElementById('sessionsContainer').innerHTML = html;
+        }
+
+        function openAttendanceModal(sessionId) {
+            const session = appState.sessions.find(s => s.id === sessionId);
+            const workshop = appState.workshops.find(w => w.id === session.workshopId);
+            const enrollments = appState.enrollments.filter(e => e.workshopId === workshop.id);
+
+            let html = `<h3>${workshop.title} - ${session.date} ${session.time}</h3>`;
+            html += '<table style="margin-top: 1rem;"><thead><tr><th>Student</th><th>Status</th></tr></thead><tbody>';
+            
+            enrollments.forEach(enrollment => {
+                const student = appState.users.find(u => u.id === enrollment.learnerId);
+                const attendance = appState.attendance.find(a => a.enrollmentId === enrollment.id && a.sessionId === sessionId);
+                const status = attendance ? attendance.status : 'UNMARKED';
+                
+                html += `<tr>
+                    <td>${student.name}</td>
+                    <td>
+                        <button onclick="markAttendance('${enrollment.id}', '${sessionId}', 'PRESENT')" 
+                            ${status === 'PRESENT' ? 'style="background: #10b981;"' : ''}>Present</button>
+                        <button onclick="markAttendance('${enrollment.id}', '${sessionId}', 'ABSENT')" 
+                            style="margin-left: 0.5rem;" ${status === 'ABSENT' ? 'style="background: #ef4444;"' : ''}>Absent</button>
+                    </td>
+                </tr>`;
+            });
+            
+            html += '</tbody></table>';
+            document.getElementById('attendanceContent').innerHTML = html;
+            openModal('attendanceModal');
+        }
+
+        function markAttendance(enrollmentId, sessionId, status) {
+            const existing = appState.attendance.find(a => a.enrollmentId === enrollmentId && a.sessionId === sessionId);
+            
+            if (existing) {
+                existing.status = status;
+            } else {
+                appState.attendance.push({ 
+                    enrollmentId, 
+                    sessionId, 
+                    status 
+                });
+            }
+            
+            showToast(`Attendance marked as ${status}`);
+            // Re-render the modal to show updated status
+            const sessionId2 = sessionId;
+            const session = appState.sessions.find(s => s.id === sessionId2);
+            openAttendanceModal(sessionId2);
+        }
+
+        function renderMaterials() {
+            const trainerWorkshops = appState.workshops.filter(w => w.trainer === appState.currentUser.name);
+            const materials = appState.materials.filter(m => trainerWorkshops.some(w => w.id === m.workshopId));
+
+            let html = '';
+            
+            if (materials.length === 0) {
+                html = '<p style="color: #999;">No materials uploaded yet.</p>';
+            } else {
+                materials.forEach(material => {
+                    const icon = { 'PDF': '📄', 'VIDEO': '🎬', 'SLIDE': '📊', 'LINK': '🔗' }[material.type] || '📎';
+                    html += `
+                        <div class="card">
+                            <div class="card-title">${icon} ${material.title}</div>
+                            <p style="color: #666; margin-bottom: 1rem;">Type: ${material.type}</p>
+                            <div class="card-footer">
+                                <button class="btn-secondary">Edit</button>
+                                <button class="btn-danger" onclick="deleteMaterial('${material.id}')">Delete</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            document.getElementById('materialsContainer').innerHTML = html;
+        }
+
+        function openMaterialsModal() {
+            openModal('materialsModal');
+        }
+
+        function uploadMaterial(e) {
+            e.preventDefault();
+            
+            const material = {
+                id: 'm' + Date.now(),
+                workshopId: appState.workshops.find(w => w.trainer === appState.currentUser.name).id,
+                title: document.getElementById('materialTitle').value,
+                type: document.getElementById('materialType').value,
+                url: document.getElementById('materialUrl').value
+            };
+            
+            appState.materials.push(material);
+            closeModal('materialsModal');
+            showToast('Material uploaded successfully!');
+            renderTrainerView();
+        }
+
+        function deleteMaterial(materialId) {
+            appState.materials = appState.materials.filter(m => m.id !== materialId);
+            showToast('Material deleted');
+            renderTrainerView();
+        }
+
+        function renderFeedback() {
+            const feedbackData = appState.feedback;
+            let html = '<table><thead><tr><th>Student</th><th>Rating</th><th>Comment</th><th>Date</th></tr></thead><tbody>';
+            
+            if (feedbackData.length === 0) {
+                html += '<tr><td colspan="4" style="text-align: center; color: #999;">No feedback yet</td></tr>';
+            } else {
+                feedbackData.forEach(fb => {
+                    const enrollment = appState.enrollments.find(e => e.id === fb.enrollmentId);
+                    const student = appState.users.find(u => u.id === enrollment.learnerId);
+                    html += `<tr>
+                        <td>${student.name}</td>
+                        <td>⭐ ${fb.rating}</td>
+                        <td>${fb.comment}</td>
+                        <td>${fb.date}</td>
+                    </tr>`;
+                });
+            }
+            
+            html += '</tbody></table>';
+            document.getElementById('feedbackContainer').innerHTML = html;
+        }
+
+        // ========== ADMIN FUNCTIONS ==========
+        function renderAdminView() {
+            updateKPIs();
+            renderUsers();
+            renderAdminWorkshops();
+            renderReports();
+        }
+
+        function updateKPIs() {
+            document.getElementById('totalUsers').textContent = appState.users.length;
+            document.getElementById('totalWorkshops').textContent = appState.workshops.length;
+            document.getElementById('totalEnrollments').textContent = appState.enrollments.length;
+            
+            const revenue = appState.enrollments.reduce((sum, e) => {
+                const workshop = appState.workshops.find(w => w.id === e.workshopId);
+                return sum + workshop.price;
+            }, 0);
+            document.getElementById('totalRevenue').textContent = '$' + revenue;
+        }
+
+        function renderUsers() {
+            let html = '<table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+            
+            appState.users.forEach(user => {
+                html += `<tr>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td><span class="badge badge-primary">${user.role}</span></td>
+                    <td><span class="badge badge-success">${user.status}</span></td>
+                    <td>
+                        <button class="btn-secondary">Edit</button>
+                        <button class="btn-danger" style="margin-left: 0.5rem;">Deactivate</button>
+                    </td>
+                </tr>`;
+            });
+            
+            html += '</tbody></table>';
+            document.getElementById('usersContainer').innerHTML = html;
+        }
+
+        function openUserModal() {
+            openModal('userModal');
+        }
+
+        function createUser(e) {
+            e.preventDefault();
+            
+            const user = {
+                id: 'u' + Date.now(),
+                name: document.getElementById('userName').value,
+                email: document.getElementById('userEmail').value,
+                role: document.getElementById('userRole').value,
+                status: 'ACTIVE'
+            };
+            
+            appState.users.push(user);
+            closeModal('userModal');
+            showToast('User created successfully!');
+            renderAdminView();
+        }
+
+        function renderAdminWorkshops() {
+            let html = '<table><thead><tr><th>Title</th><th>Category</th><th>Price</th><th>Enrolled</th><th>Rating</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+            
+            appState.workshops.forEach(workshop => {
+                html += `<tr>
+                    <td>${workshop.title}</td>
+                    <td>${workshop.category}</td>
+                    <td>$${workshop.price}</td>
+                    <td>${workshop.enrolled}/${workshop.capacity}</td>
+                    <td>⭐ ${workshop.rating}</td>
+                    <td><span class="badge badge-success">${workshop.status}</span></td>
+                    <td>
+                        <button class="btn-secondary">Edit</button>
+                        <button class="btn-danger" style="margin-left: 0.5rem;">Archive</button>
+                    </td>
+                </tr>`;
+            });
+            
+            html += '</tbody></table>';
+            document.getElementById('adminWorkshopsContainer').innerHTML = html;
+        }
+
+        function openWorkshopModal() {
+            openModal('workshopModal');
+        }
+
+        function createWorkshop(e) {
+            e.preventDefault();
+            
+            const workshop = {
+                id: 'w' + Date.now(),
+                title: document.getElementById('workshopTitle').value,
+                category: document.getElementById('workshopCategory').value,
+                price: parseInt(document.getElementById('workshopPrice').value),
+                capacity: parseInt(document.getElementById('workshopCapacity').value),
+                enrolled: 0,
+                level: 'BEGINNER',
+                mode: 'ONLINE',
+                trainer: 'Admin',
+                rating: 4.5,
+                sessions: 8,
+                status: 'DRAFT',
+                description: 'New workshop'
+            };
+            
+            appState.workshops.push(workshop);
+            closeModal('workshopModal');
+            showToast('Workshop created successfully!');
+            renderAdminView();
+        }
+
+        function renderReports() {
+            const enrollmentsByCategory = {};
+            appState.workshops.forEach(w => {
+                enrollmentsByCategory[w.category] = (enrollmentsByCategory[w.category] || 0) + w.enrolled;
+            });
+
+            let html = '<h3>Enrollments by Category</h3>';
+            html += '<table><thead><tr><th>Category</th><th>Enrollments</th></tr></thead><tbody>';
+            
+            Object.entries(enrollmentsByCategory).forEach(([category, count]) => {
+                html += `<tr><td>${category}</td><td>${count}</td></tr>`;
+            });
+            
+            html += '</tbody></table>';
+            document.getElementById('reportsContainer').innerHTML = html;
+        }
+
+        // ========== EVENT LISTENERS ==========
+        document.getElementById('roleSelect').addEventListener('change', (e) => {
+            switchRole(e.target.value);
+        });
+
+        document.getElementById('searchInput')?.addEventListener('input', renderWorkshops);
+        document.getElementById('categoryFilter')?.addEventListener('change', renderWorkshops);
+        document.getElementById('priceFilter')?.addEventListener('change', renderWorkshops);
+
+        // ========== INITIALIZE ==========
+        window.addEventListener('load', () => {
+            switchRole('learner');
+        });
+
+        // Close modals when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
